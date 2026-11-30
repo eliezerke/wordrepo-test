@@ -45,7 +45,19 @@ def create_app() -> Flask:
         elif result["status"] == "error":
             status_code = 502
         return render_template("index.html", **ctx), status_code
-
+    @app.get("/sitemap.xml")
+    def sitemap():
+        """Sitemap for search engines."""
+        sitemap_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://thewordrepo.vercel.app/</loc>
+    <changefreq>hourly</changefreq>
+  </url>
+</urlset>"""
+        return sitemap_xml, 200, {"Content-Type": "application/xml"}
+    
+    
     @app.get("/api/lookup")
     def api_lookup():
         """JSON version of the lookup, in the same shape the page uses."""
