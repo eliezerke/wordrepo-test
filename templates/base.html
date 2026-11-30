@@ -1,0 +1,59 @@
+{% from "_macros.html" import icon, social_icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}WordRepo - A searchable dictionary{% endblock %}</title>
+  <meta name="description" content="{% block description %}Look up any English word: descriptions, pronunciations, definitions, examples and synonyms.{% endblock %}">
+  {% block og %}{% endblock %}
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300..800&family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {# Applies the saved theme before first paint so there's no flash. #}
+  <script>(function(){try{var t=localStorage.getItem("wordrepo:theme");if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}if(t==="dark")document.documentElement.classList.add("dark")}catch(e){}})();</script>
+</head>
+<body>
+  <div class="page">
+    <header class="site-header container">
+      <a class="logo font-display" href="{{ url_for('index') }}">WordRepo</span></a>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle light and dark theme" title="Toggle theme">
+        <span class="icon-dark-only">{{ icon("sun") }}</span>
+        <span class="icon-light-only">{{ icon("moon") }}</span>
+      </button>
+    </header>
+
+    <main class="container main">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer container">
+      <div class="rule-dotted"></div>
+      <div class="footer-row">
+        <p class="footer-hint">Press <kbd>/</kbd> anywhere to search.</p>
+        <div class="footer-social">
+          <span class="handle">@{{ SOCIAL_HANDLE }}</span>
+          <ul>
+            {% for label, href, key in [
+              ("Instagram", "https://www.instagram.com/" ~ SOCIAL_HANDLE, "instagram"),
+              ("Facebook", "https://www.facebook.com/" ~ SOCIAL_HANDLE, "facebook"),
+              ("X", "https://x.com/" ~ SOCIAL_HANDLE, "x"),
+              ("TikTok", "https://www.tiktok.com/@" ~ SOCIAL_HANDLE, "tiktok"),
+            ] %}
+            <li>
+              <a href="{{ href }}" target="_blank" rel="noopener noreferrer"
+                 aria-label="{{ label }} @{{ SOCIAL_HANDLE }}" title="{{ label }}">{{ social_icon(key) }}</a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, chip, search_bar %}
+
+{% block title %}{% if q %}{{ q }} - WordRepo{% else %}WordRepo - Search the dictionary{% endif %}{% endblock %}
+{% block description %}Search any English word for its meaning, US and UK pronunciation, definitions, examples and synonyms.{% endblock %}
+{% block og %}
+  <meta property="og:title" content="WordRepo - Search the dictionary">
+  <meta property="og:description" content="Meanings, pronunciations, examples and synonyms for any English word.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+
+{% block content %}
+{% if not q %}
+  <section class="hero">
+    <div class="hero-search animate-rise">{{ search_bar("hero") }}</div>
+    <h1 class="hero-title font-display animate-rise">Every word, <span class="marker"><em>fully</em></span> explained.</h1>
+    <p class="hero-sub animate-rise">Search for meanings, descriptions, US and UK pronunciations, definitions, examples and synonyms in one place.</p>
+    <div class="chip-row animate-rise">
+      <span class="muted small">Try</span>
+      {% for w in SAMPLE_WORDS %}{{ chip(w) }}{% endfor %}
+    </div>
+    <div class="recent-home animate-rise" data-recent-home hidden>
+      <div class="recent-head">
+        <h2 class="eyebrow">Recently looked up</h2>
+        <button type="button" class="link-btn" data-recent-clear>Clear</button>
+      </div>
+      <div class="chip-row" data-recent-list></div>
+    </div>
+  </section>
+{% else %}
+  <div class="results-wrap">
+    {{ search_bar("compact", q) }}
+
+    <div class="results" id="results">
+      {% if result.status == "found" %}
+        {% include "_entry.html" %}
+      {% elif result.status == "not_found" %}
+        <div class="card-status animate-rise">
+          {{ icon("search-x", "status-icon") }}
+          <h1 class="font-display status-title">No entry for “{{ result.query }}”</h1>
+          <p class="muted">Check the spelling, or try one of these.</p>
+          {% if result.suggestions %}
+          <div class="chip-row chip-row-wide">
+            {% for s in result.suggestions %}{{ chip(s) }}{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="card-status card-error animate-rise">
+          <h1 class="font-display status-title">Something went wrong</h1>
+          <p class="muted">{{ result.message }}</p>
+          <a class="btn btn-ink btn-default" href="{{ url_for('index', q=q) }}">{{ icon("rotate") }} Try again</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <template id="skeleton-template">
+      <div aria-busy="true" aria-label="Loading entry" class="skeleton">
+        <div class="sk-head">
+          <div class="sk sk-eyebrow"></div>
+          <div class="sk sk-title"></div>
+          <div class="sk-pills"><div class="sk sk-pill"></div><div class="sk sk-pill"></div></div>
+        </div>
+        <div class="sk-lines">
+          <div class="sk sk-line"></div><div class="sk sk-line w11"></div><div class="sk sk-line w2-3"></div>
+          <div class="sk sk-line thin"></div><div class="sk sk-line thin"></div><div class="sk sk-line thin w4-5"></div>
+        </div>
+      </div>
+    </template>
+  </div>
+{% endif %}
+{% endblock %}

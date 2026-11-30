@@ -1,0 +1,110 @@
+{% from "_macros.html" import icon, chip %}
+{% set entry = result.entry %}
+<article class="entry animate-rise" data-entry-word="{{ entry.word }}">
+  <header class="entry-head">
+    <div class="entry-title-row">
+      <h1 class="entry-word font-display">{{ entry.word }}</h1>
+      <button type="button" class="btn btn-chip share-btn" data-share>{{ icon("link") }} Share</button>
+    </div>
+
+    {% if entry.pronunciations %}
+    <div class="pron-row">
+      {% for p in entry.pronunciations %}
+      <button type="button" class="pron" data-speak="{{ entry.word }}" data-region="{{ p.region }}"
+              aria-label="Hear {{ p.region }} pronunciation of {{ entry.word }}">
+        <span class="pron-region">{{ p.region or "-" }}</span>
+        <span class="pron-ipa font-display">{{ p.ipa }}</span>
+        {{ icon("volume", "pron-icon") }}
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if forms %}
+    <div class="forms-row">
+      <span class="muted small">Other forms</span>
+      {% for f in forms %}<span class="form-tag font-display">{{ f }}</span>{% endfor %}
+    </div>
+    {% endif %}
+  </header>
+
+  <div class="entry-grid">
+    <div class="entry-main">
+      {% if entry.short_description or entry.long_description %}
+      <section aria-label="Description" class="description">
+        {% if entry.short_description %}
+        <p class="short-desc font-display">{{ entry.short_description | highlight(entry.word) }}</p>
+        {% endif %}
+        {% if entry.long_description %}
+        <p class="long-desc">{{ entry.long_description }}</p>
+        {% endif %}
+      </section>
+      {% endif %}
+
+      <section aria-labelledby="definitions-heading">
+        <div class="defs-head">
+          <h2 id="definitions-heading" class="font-display defs-title">Definitions</h2>
+          <span class="muted small">{{ entry.definitions | length }} {{ "sense" if entry.definitions | length == 1 else "senses" }}</span>
+        </div>
+
+        <div class="pos-groups">
+          {% for g in groups %}
+          {% set tone = g.part_of_speech | pos_tone %}
+          <div class="pos-group {{ tone }}">
+            <div class="pos-head">
+              <span class="pos-dot"></span>
+              <h3 class="pos-name font-display">{{ g.part_of_speech }}</h3>
+              <div class="rule-dotted grow"></div>
+            </div>
+            <ol class="defs">
+              {% for d in g["items"] %}
+              <li class="def">
+                <span class="def-num font-display">{{ loop.index }}</span>
+                <div class="def-body">
+                  <p class="def-text">{{ d.definition }}</p>
+                  {% if d.example %}
+                  <blockquote class="def-example font-display">“{{ d.example | highlight(entry.word) }}”</blockquote>
+                  {% endif %}
+                  {% if d.synonyms %}
+                  <div class="chip-row chip-row-left">
+                    <span class="eyebrow eyebrow-tight">Synonyms</span>
+                    {% for s in d.synonyms %}{{ chip(s) }}{% endfor %}
+                  </div>
+                  {% endif %}
+                </div>
+              </li>
+              {% endfor %}
+            </ol>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="entry-aside">
+      <div class="panel">
+        <h2 class="eyebrow">At a glance</h2>
+        <ul class="glance">
+          {% for g in groups %}
+          <li class="{{ g.part_of_speech | pos_tone }}">
+            <span class="glance-label"><span class="pos-dot pos-dot-sm"></span><span class="cap">{{ g.part_of_speech }}</span></span>
+            <span class="muted tnum">{{ g["items"] | length }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if all_synonyms %}
+        <div class="divider"></div>
+        <h2 class="eyebrow">Related words</h2>
+        <div class="chip-row chip-row-left mt-3">
+          {% for s in all_synonyms[:16] %}{{ chip(s) }}{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="panel panel-soft" data-recent-aside hidden>
+        <h2 class="eyebrow">Recently looked up</h2>
+        <div class="chip-row chip-row-left mt-3" data-recent-list></div>
+      </div>
+    </aside>
+  </div>
+</article>
