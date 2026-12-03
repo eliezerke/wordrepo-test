@@ -2,7 +2,7 @@
 
 A fast, searchable English dictionary web application built with **Python/Flask** and vanilla **HTML/CSS/JS**. WordRepo fetches entries from `vocabulary.com` and parses them server-side to deliver clean meanings, US/UK pronunciations, definitions, usage examples, and synonyms.
 
-> **Note:** This is the lightweight, server-rendered Python/Flask port of the original React (TanStack Start) application.
+> **Note:** This is the lightweight, server-rendered Python/Flask webapp.
 
 ## Features
 
@@ -23,6 +23,7 @@ A fast, searchable English dictionary web application built with **Python/Flask*
   * One-click word sharing and text-to-speech playback.
 
 * **REST JSON API:** Built-in `GET /api/lookup?q=word` endpoint for programmatic access.
+* **Thesaurus Results:** Word-specific synonyms are fetched from Datamuse and shown alongside dictionary entries; the results are also available through `GET /api/thesaurus?q=word`.
 
 ## Preview
 

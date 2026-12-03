@@ -6,6 +6,7 @@ from dictionary import (
     group_by_part_of_speech,
     highlight_word,
     lookup_word,
+    lookup_thesaurus,
     normalise_query,
     pos_tone,
     split_word_forms,
@@ -33,7 +34,8 @@ def create_app() -> Flask:
             return render_template("index.html", q="", result=None)
 
         result = lookup_word(q)
-        ctx: dict = {"q": q, "result": result}
+        thesaurus = lookup_thesaurus(q)
+        ctx: dict = {"q": q, "result": result, "thesaurus": thesaurus}
         status_code = 200
         if result["status"] == "found":
             entry = result["entry"]
@@ -66,6 +68,24 @@ def create_app() -> Flask:
             return jsonify({"status": "error", "query": "", "message": "Missing ?q="}), 400
         result = lookup_word(q)
         return jsonify(result), (502 if result["status"] == "error" else 200)
+
+    @app.get("/thesaurus")
+    def thesaurus_page():
+        q = normalise_query(request.args.get("q"))
+        if not q:
+            return render_template("index.html", q="", result=None, thesaurus=None)
+        result = lookup_thesaurus(q)
+        status_code = 502 if result["status"] == "error" else 200
+        return render_template("index.html", q=q, result=None, thesaurus=result), status_code
+
+    @app.get("/api/thesaurus")
+    def api_thesaurus():
+        q = normalise_query(request.args.get("q"))
+        if not q:
+            return jsonify({"status": "error", "query": "", "message": "Missing ?q="}), 400
+        result = lookup_thesaurus(q)
+        status_code = 502 if result["status"] == "error" else 200
+        return jsonify(result), status_code
 
     @app.errorhandler(404)
     def not_found(_e):

@@ -35,6 +35,7 @@
     {{ search_bar("compact", q) }}
 
     <div class="results" id="results">
+      {% if result %}
       {% if result.status == "found" %}
         {% include "_entry.html" %}
       {% elif result.status == "not_found" %}
@@ -54,6 +55,45 @@
           <p class="muted">{{ result.message }}</p>
           <a class="btn btn-ink btn-default" href="{{ url_for('index', q=q) }}">{{ icon("rotate") }} Try again</a>
         </div>
+      {% endif %}
+      {% endif %}
+      {% if q and thesaurus and thesaurus.status == "found" %}
+        <section class="entry animate-rise" aria-labelledby="thesaurus-heading">
+          <header class="entry-head">
+            <h2 id="thesaurus-heading" class="font-display defs-title">Thesaurus</h2>
+          </header>
+          {% for entry in thesaurus.entries %}
+          <div class="pos-group pos-other">
+            <div class="pos-head">
+              <span class="pos-dot"></span>
+              <h3 class="pos-name font-display">{{ entry.part_of_speech }}</h3>
+              <div class="rule-dotted grow"></div>
+            </div>
+            {% for sense in entry.senses %}
+              {% if sense.synonyms %}
+              <div class="chip-row chip-row-left">
+                <span class="eyebrow eyebrow-tight">Synonyms</span>
+                {% for synonym in sense.synonyms[:6] %}{{ chip(synonym) }}{% endfor %}
+              </div>
+              {% if sense.synonyms | length > 6 %}
+              <details class="synonyms-more">
+                <summary class="link-btn">
+                  <span class="synonyms-more-label">See more ({{ sense.synonyms | length - 6 }})</span>
+                  <span class="synonyms-less-label">See less</span>
+                </summary>
+                <div class="chip-row chip-row-left">
+                  {% for synonym in sense.synonyms[6:] %}{{ chip(synonym) }}{% endfor %}
+                </div>
+              </details>
+              {% endif %}
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% endfor %}
+          {% if thesaurus.url %}
+          <p class="muted small thesaurus-source"><a href="{{ thesaurus.url }}" target="_blank" rel="noopener noreferrer">Look up on Merriam-Webster</a></p>
+          {% endif %}
+        </section>
       {% endif %}
     </div>
 

@@ -554,6 +554,25 @@ html.dark .icon-light-only {
 .chip-row-left {
   justify-content: flex-start;
 }
+.synonyms-more {
+  margin-top: 0.5rem;
+}
+.synonyms-more > summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.synonyms-more[open] .synonyms-more-label {
+  display: none;
+}
+.synonyms-less-label {
+  display: none;
+}
+.synonyms-more[open] .synonyms-less-label {
+  display: inline;
+}
+.synonyms-more .chip-row {
+  margin-top: 0.5rem;
+}
 .chip-row-wide {
   max-width: 36rem;
   margin: 1.5rem auto 0;
@@ -874,6 +893,9 @@ html.dark .icon-light-only {
   font-style: italic;
   color: var(--tone);
 }
+.thesaurus-source {
+  margin-top: 1.5rem;
+}
 
 .defs {
   margin-top: 0.5rem;
@@ -927,6 +949,16 @@ html.dark .icon-light-only {
   background: var(--card);
   padding: 1.5rem;
   box-shadow: var(--shadow-paper);
+}
+.panel-glance {
+  box-shadow:
+    0 12px 28px -24px oklch(0.35 0.08 255 / 0.2),
+    0 1px 3px -1px oklch(0.35 0.08 255 / 0.06);
+}
+html.dark .panel-glance {
+  box-shadow:
+    0 12px 28px -24px oklch(0 0 0 / 0.42),
+    0 1px 3px -1px oklch(0 0 0 / 0.2);
 }
 .panel-soft {
   background: color-mix(in oklab, var(--card) 60%, transparent);
