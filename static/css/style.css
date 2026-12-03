@@ -273,6 +273,15 @@ input {
   font-weight: 600;
   color: var(--ink);
 }
+.logo-version {
+  margin-left: 0.25rem;
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 0.55em;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: super;
+}
 .logo .dot {
   color: var(--primary);
 }
