@@ -1,5 +1,8 @@
 from __future__ import annotations
+import logging
 import os
+
+import requests
 from flask import Flask, jsonify, render_template, request
 
 from dictionary import (
@@ -11,7 +14,10 @@ from dictionary import (
     pos_tone,
     split_word_forms,
     unique_synonyms,
+    word_suggestions,
 )
+
+log = logging.getLogger(__name__)
 
 SAMPLE_WORDS = ["serendipity", "humid", "leader", "candor", "resilient", "celestial", "eloquent", "vivid", "candid", "luminous"]
 SOCIAL_HANDLE = "eliezerkenya"
@@ -68,6 +74,20 @@ def create_app() -> Flask:
             return jsonify({"status": "error", "query": "", "message": "Missing ?q="}), 400
         result = lookup_word(q)
         return jsonify(result), (502 if result["status"] == "error" else 200)
+
+    @app.get("/api/suggest")
+    def api_suggest():
+        q = normalise_query(request.args.get("q"))
+        if len(q) < 2:
+            return jsonify({"suggestions": []})
+        try:
+            suggestions = word_suggestions(q)
+        except (requests.RequestException, ValueError):
+            log.exception("Word suggestions failed for %r", q)
+            return jsonify(
+                {"status": "error", "message": "Suggestions are unavailable right now."}
+            ), 502
+        return jsonify({"suggestions": suggestions})
 
     @app.get("/thesaurus")
     def thesaurus_page():

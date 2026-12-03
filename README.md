@@ -23,6 +23,7 @@ A fast, searchable English dictionary web application built with **Python/Flask*
   * One-click word sharing and text-to-speech playback.
 
 * **REST JSON API:** Built-in `GET /api/lookup?q=word` endpoint for programmatic access.
+* **Live word suggestions:** Search suggestions appear as you type, with keyboard and mouse selection.
 * **Thesaurus Results:** Word-specific synonyms are fetched from Datamuse and shown alongside dictionary entries; the results are also available through `GET /api/thesaurus?q=word`.
 
 ## Preview

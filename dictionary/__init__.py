@@ -13,6 +13,7 @@ from .thesaurus import (
     parse_thesaurus_page,
     parse_thesaurus_response,
 )
+from .th import word_suggestions
 
 __all__ = [
     "build_thesaurus_url",
@@ -28,4 +29,5 @@ __all__ = [
     "pos_tone",
     "split_word_forms",
     "unique_synonyms",
+    "word_suggestions",
 ]

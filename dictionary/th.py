@@ -7,6 +7,36 @@ import requests
 DATAMUSE_URL = "https://api.datamuse.com/words"
 REQUEST_TIMEOUT = 10
 MAX_SYNONYMS = 100
+MAX_SUGGESTIONS = 8
+
+
+def word_suggestions(prefix: str) -> list[str]:
+    """Return unique Datamuse words that begin with ``prefix``."""
+    response = requests.get(
+        DATAMUSE_URL,
+        params={"sp": f"{prefix}*", "max": MAX_SUGGESTIONS},
+        timeout=REQUEST_TIMEOUT,
+    )
+    response.raise_for_status()
+
+    data = response.json()
+    if not isinstance(data, list):
+        raise ValueError("Datamuse returned an unexpected response.")
+
+    seen: set[str] = set()
+    suggestions = []
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        word = item.get("word")
+        if not isinstance(word, str):
+            continue
+        word = word.strip()
+        key = word.casefold()
+        if key.startswith(prefix.casefold()) and key not in seen:
+            seen.add(key)
+            suggestions.append(word)
+    return suggestions[:MAX_SUGGESTIONS]
 
 
 def dict_th(word: str) -> dict:

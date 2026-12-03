@@ -21,12 +21,16 @@
 {%- endmacro %}
 
 {% macro search_bar(size="compact", value="") -%}
-<form class="search search-{{ size }}" action="{{ url_for('index') }}" method="get" role="search" data-search-form>
+<form class="search search-{{ size }}" action="{{ url_for('index') }}" method="get" role="search"
+      data-search-form data-suggest-url="{{ url_for('api_suggest') }}">
   {{ icon("search", "search-icon") }}
   <label for="word-search" class="sr-only">Search for a word</label>
   <input id="word-search" name="q" type="text" value="{{ value }}" placeholder="Search for a word…"
          autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" required
+         aria-autocomplete="list" aria-controls="word-suggestions" aria-expanded="false"
          {% if size == "hero" %}autofocus{% endif %}>
+  <div class="search-suggestions" id="word-suggestions" data-suggestions role="listbox"
+       aria-label="Word suggestions" hidden></div>
   <button type="button" class="search-clear" aria-label="Clear search" data-clear {% if not value %}hidden{% endif %}>
     {{ icon("x") }}
   </button>

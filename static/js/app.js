@@ -101,18 +101,147 @@
   $$("[data-search-form]").forEach(function (form) {
     var input = $("input[name=q]", form);
     var clear = $("[data-clear]", form);
+    var suggestions = $("[data-suggestions]", form);
+    var suggestionTimer;
+    var suggestionRequest;
+    var activeSuggestion = -1;
+    var suggestionWords = [];
+
+    function hideSuggestions() {
+      if (!suggestions) return;
+      suggestions.hidden = true;
+      suggestions.textContent = "";
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      activeSuggestion = -1;
+      suggestionWords = [];
+    }
+
+    function showSuggestionMessage(message) {
+      suggestions.textContent = "";
+      var item = document.createElement("div");
+      item.className = "search-suggestion-message";
+      item.textContent = message;
+      suggestions.appendChild(item);
+      suggestions.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      input.removeAttribute("aria-activedescendant");
+      activeSuggestion = -1;
+      suggestionWords = [];
+    }
+
+    function updateActiveSuggestion() {
+      var options = $$("[role=option]", suggestions);
+      options.forEach(function (option, index) {
+        var active = index === activeSuggestion;
+        option.setAttribute("aria-selected", active ? "true" : "false");
+        option.classList.toggle("is-active", active);
+      });
+      if (activeSuggestion >= 0) {
+        input.setAttribute("aria-activedescendant", options[activeSuggestion].id);
+      } else {
+        input.removeAttribute("aria-activedescendant");
+      }
+    }
+
+    function selectSuggestion(word) {
+      input.value = word;
+      syncClear();
+      hideSuggestions();
+      form.requestSubmit();
+    }
+
+    function renderSuggestions(words) {
+      suggestions.textContent = "";
+      suggestionWords = words;
+      activeSuggestion = -1;
+      words.forEach(function (word, index) {
+        var option = document.createElement("button");
+        option.type = "button";
+        option.id = "word-suggestion-" + index;
+        option.className = "search-suggestion";
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", "false");
+        option.textContent = word;
+        option.addEventListener("mousedown", function (event) { event.preventDefault(); });
+        option.addEventListener("click", function () { selectSuggestion(word); });
+        suggestions.appendChild(option);
+      });
+      suggestions.hidden = words.length === 0;
+      input.setAttribute("aria-expanded", words.length ? "true" : "false");
+    }
+
+    function fetchSuggestions() {
+      var query = input.value.trim();
+      if (suggestionRequest) {
+        suggestionRequest.abort();
+        suggestionRequest = null;
+      }
+      if (query.length < 2 || !suggestions) {
+        hideSuggestions();
+        return;
+      }
+
+      suggestionRequest = new AbortController();
+      fetch(form.getAttribute("data-suggest-url") + "?q=" + encodeURIComponent(query), {
+        signal: suggestionRequest.signal,
+        headers: { "Accept": "application/json" }
+      }).then(function (response) {
+        return response.json().then(function (data) {
+          if (!response.ok) throw new Error(data.message || "Suggestions are unavailable.");
+          return data;
+        });
+      }).then(function (data) {
+        if (input.value.trim() !== query) return;
+        if (!Array.isArray(data.suggestions)) throw new Error("Suggestions are unavailable.");
+        renderSuggestions(data.suggestions);
+      }).catch(function (error) {
+        if (error.name === "AbortError" || input.value.trim() !== query) return;
+        showSuggestionMessage("Suggestions are unavailable right now.");
+      });
+    }
 
     function syncClear() { if (clear) clear.hidden = !input.value; }
-    input.addEventListener("input", syncClear);
+    input.addEventListener("input", function () {
+      syncClear();
+      if (suggestionRequest) {
+        suggestionRequest.abort();
+        suggestionRequest = null;
+      }
+      clearTimeout(suggestionTimer);
+      suggestionTimer = setTimeout(fetchSuggestions, 250);
+    });
+    input.addEventListener("keydown", function (event) {
+      if (suggestions.hidden) return;
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (!suggestionWords.length) return;
+        event.preventDefault();
+        var direction = event.key === "ArrowDown" ? 1 : -1;
+        activeSuggestion = activeSuggestion < 0
+          ? (direction === 1 ? 0 : suggestionWords.length - 1)
+          : (activeSuggestion + direction + suggestionWords.length) % suggestionWords.length;
+        updateActiveSuggestion();
+      } else if (event.key === "Enter" && activeSuggestion >= 0) {
+        event.preventDefault();
+        selectSuggestion(suggestionWords[activeSuggestion]);
+      } else if (event.key === "Escape") {
+        hideSuggestions();
+      }
+    });
+    input.addEventListener("blur", function () {
+      window.setTimeout(hideSuggestions, 120);
+    });
     if (clear) {
       clear.addEventListener("click", function () {
         input.value = "";
         syncClear();
+        hideSuggestions();
         input.focus();
       });
     }
 
     form.addEventListener("submit", function (e) {
+      hideSuggestions();
       if (!input.value.trim()) {
         e.preventDefault();
         input.focus();
