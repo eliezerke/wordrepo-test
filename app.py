@@ -53,6 +53,15 @@ def create_app() -> Flask:
         elif result["status"] == "error":
             status_code = 502
         return render_template("index.html", **ctx), status_code
+    @app.get("/robots.txt")
+    def robots():
+        """Robots.txt for search engines."""
+        robots_txt = """User-agent: *
+Disallow: /api/
+Allow: /
+Sitemap: https://thewordrepo.vercel.app/sitemap.xml"""
+        return robots_txt, 200, {"Content-Type": "text/plain"}
+    
     @app.get("/sitemap.xml")
     def sitemap():
         """Sitemap for search engines."""
